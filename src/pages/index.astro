@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import { Picture } from "astro:assets";
 import Photo from "../components/Photo.astro";
 import QuoteSection from "../components/QuoteSection.astro";
+import Faq from "../components/Faq.astro";
+import { buildFaq } from "../data/faq";
 import Icon from "../components/Icon.astro";
 import { getCollection, getEntry } from "astro:content";
 import { business, links, addressOneLine } from "../data/business";
@@ -38,6 +40,13 @@ const factIcons = ["shield", "lock", "truck"] as const;
 const pricingRows = await getCollection("pricing");
 const priceOf = (id: string) => pricingRows.find((e) => e.id === id)!.data;
 const heroPrice = `£${priceOf("container-20").priceFrom ?? 35}`;
+
+// FAQ answers pull live prices so they always match the pricing cards.
+const faqItems = buildFaq({
+  price20: priceOf("container-20").priceFrom,
+  price40: priceOf("container-40").priceFrom,
+  priceYard: priceOf("yard").priceFrom,
+});
 
 const cardPrice = (
   d: { priceFrom?: number | null; priceUnit: string; priceNote: string },
@@ -75,7 +84,7 @@ const cards = [
 ];
 const title = "Self Storage Canterbury & Sturry | Sturry Storage";
 const description =
-  "Secure 20ft & 40ft container storage and gated/open yard space at Staines Hill, Sturry, Canterbury. Drive-up access, 24hr CCTV, flexible weekly terms. Call 07777 39 25 38.";
+  "Secure 20ft & 40ft container storage and gated yard space in Sturry, Canterbury. Drive-up access, 24hr CCTV, weekly terms. Call 07777 39 25 38.";
 ---
 
 <Base title={title} description={description} path="/">
@@ -241,6 +250,9 @@ const description =
 
   <!-- ========================== ENQUIRY ========================== -->
   <QuoteSection />
+
+  <!-- ============================ FAQ ============================ -->
+  <Faq items={faqItems} />
 </Base>
 
 <style>
