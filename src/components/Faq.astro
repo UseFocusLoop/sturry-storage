@@ -1,0 +1,87 @@
+---
+/*
+  Frequently asked questions: visible <details> list + FAQPage JSON-LD built
+  from the same data, so the schema can never drift from what's on the page.
+*/
+import type { FaqItem } from "../data/faq";
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+}
+const { items, heading = "Common questions" } = Astro.props;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((i) => ({
+    "@type": "Question",
+    name: i.q,
+    acceptedAnswer: { "@type": "Answer", text: i.a },
+  })),
+};
+---
+
+<section class="section container faq" id="faq">
+  <div class="section-head">
+    <h2>{heading}</h2>
+  </div>
+  <div class="faq-list">
+    {
+      items.map((i) => (
+        <details class="faq-item">
+          <summary>{i.q}</summary>
+          <p>{i.a}</p>
+        </details>
+      ))
+    }
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</section>
+
+<style>
+  .faq-list {
+    max-width: 48rem;
+    border-top: 1px solid var(--hairline);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--hairline);
+  }
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    position: relative;
+    padding: 1.1rem 2.5rem 1.1rem 0;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: var(--step-body-lg);
+    color: var(--navy);
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary::after {
+    content: "+";
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--green-dark);
+  }
+  .faq-item[open] summary::after {
+    content: "\2212";
+  }
+  .faq-item summary:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .faq-item p {
+    margin: 0 0 1.2rem;
+    color: var(--steel);
+    line-height: 1.6;
+    max-width: 44rem;
+  }
+</style>

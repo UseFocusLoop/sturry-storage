@@ -27,6 +27,10 @@ const schema: Record<string, unknown> = {
     longitude: business.geo.lng,
   },
   areaServed: business.areas.map((a) => ({ "@type": "Place", name: a })),
+  priceRange: "From £35 per week",
+  // Other profiles for the same business (Google Business Profile). Add the
+  // Facebook page URL here once confirmed.
+  sameAs: ["https://maps.google.com/?cid=18054711351152506727"],
   description: `Secure 20ft & 40ft container storage and gated/open yard space at ${addressOneLine}. Drive-up access, 24hr CCTV, flexible short or long term terms.`,
 };
 
